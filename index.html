@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chuck Norris Jokes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            line-height: 1.5;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h1 {
+            color: #000;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        #getJokeBtn {
+            background-color: #000;
+            color: white;
+            border: 1px solid #000;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        #getJokeBtn:hover {
+            background-color: #333;
+        }
+
+        #getJokeBtn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .joke-container {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin: 20px 0;
+            min-height: 50px;
+            text-align: left;
+        }
+
+        .joke-text {
+            font-size: 16px;
+            color: #000;
+        }
+
+        .loading {
+            color: #666;
+        }
+
+        .error {
+            color: #000;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chuck Norris Jokes</h1>
+        
+        <button id="getJokeBtn">Obtener Chiste Aleatorio</button>
+        
+        <div class="joke-container" id="jokeContainer">
+            <div class="joke-text">
+                Haz clic en el botón para obtener un chiste de Chuck Norris
+            </div>
+        </div>
+        
+        <div class="footer">
+            <a href="https://api.chucknorris.io" target="_blank">Chuck Norris API</a>
+        </div>
+    </div>
+
+    <script>
+        // Obtener referencias a los elementos del DOM
+        const getJokeButton = document.getElementById('getJokeBtn');
+        const jokeContainer = document.getElementById('jokeContainer');
+
+        // Función para obtener un chiste de la API
+        async function getChuckNorrisJoke() {
+            try {
+                // Deshabilitar el botón y mostrar mensaje de carga
+                getJokeButton.disabled = true;
+                jokeContainer.innerHTML = '<div class="joke-text loading">Cargando chiste...</div>';
+                
+                // Realizar la petición a la API
+                const response = await fetch('https://api.chucknorris.io/jokes/random');
+                
+                // Verificar si la respuesta es exitosa
+                if (!response.ok) {
+                    throw new Error('Error al obtener el chiste');
+                }
+                
+                // Convertir la respuesta a JSON
+                const data = await response.json();
+                
+                // Mostrar el chiste en la página
+                displayJoke(data.value);
+                
+            } catch (error) {
+                // Manejar errores
+                console.error('Error:', error);
+                jokeContainer.innerHTML = '<div class="joke-text error">Error al cargar el chiste. Inténtalo de nuevo.</div>';
+            } finally {
+                // Rehabilitar el botón
+                getJokeButton.disabled = false;
+            }
+        }
+
+        // Función para mostrar el chiste en pantalla
+        function displayJoke(joke) {
+            jokeContainer.innerHTML = `<div class="joke-text">${joke}</div>`;
+        }
+
+        // Agregar event listener al botón
+        getJokeButton.addEventListener('click', getChuckNorrisJoke);
+
+        // Opcional: Cargar un chiste inicial al cargar la página
+        window.addEventListener('load', getChuckNorrisJoke);
+    </script>
+</body>
+</html>
